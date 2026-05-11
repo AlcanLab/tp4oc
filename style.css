@@ -1,0 +1,1107 @@
+/* ============================================================ */
+/* BEAMER-LIKE THEME                                            */
+/* ============================================================ */
+:root {
+  --beamer-primary:    #4D2882;   /* Deep purple — header / footer accent */
+  --beamer-secondary:  #6B3FA0;   /* Lighter purple for accents */
+  --beamer-bg:         #ffffff;
+  --beamer-text:       #1a1a1a;
+  --beamer-muted:      #555555;
+  --beamer-footer-bg:  #E8E2F0;   /* Light lavender for footer body */
+
+  /* Block environments */
+  --block-theorem-bg:    #E5DDF0;
+  --block-theorem-title: #4D2882;
+
+  --block-definition-bg:    #FFF1D4;
+  --block-definition-title: #B07900;
+
+  --block-example-bg:    #DCEAD4;
+  --block-example-title: #2E7D3E;
+
+  --block-proof-bg:    #ECECEC;
+  --block-proof-title: #555555;
+
+  --block-remark-bg:    #FBE3E3;
+  --block-remark-title: #A52A2A;
+}
+
+/* Body / typography ------------------------------------------ */
+.reveal {
+  font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 28px;
+  color: var(--beamer-text);
+}
+.reveal .slides { text-align: left; }
+.reveal p { line-height: 1.4; }
+.reveal a { color: var(--beamer-primary); }
+
+/* Headings ---------------------------------------------------- */
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--beamer-primary);
+  font-weight: 700;
+  margin-bottom: 0.4em;
+}
+.reveal h2 {
+  font-size: 1.4em;
+  margin-bottom: 0.6em;
+}
+.reveal h3 { font-size: 1.15em; }
+
+/* On regular content slides the slide title (h2) is shown
+   inside the purple header bar by JS, so hide it here.        */
+.reveal section:not(.title-slide):not(.section-divider) > h2 {
+  display: none;
+}
+
+/* Lists ------------------------------------------------------- */
+.reveal ul, .reveal ol { margin-left: 1.2em; }
+.reveal ul li::marker { color: var(--beamer-primary); }
+
+/* Title slide ------------------------------------------------- */
+.reveal section.title-slide { text-align: center; }
+.reveal section.title-slide h1 {
+  font-size: 2.0em;
+  margin-bottom: 0.2em;
+  border: none;
+}
+.reveal section.title-slide .subtitle {
+  font-size: 1.2em;
+  color: var(--beamer-secondary);
+  font-style: italic;
+  margin-bottom: 1.8em;
+}
+.reveal section.title-slide .author {
+  font-size: 1.05em;
+  margin: 0.3em 0;
+}
+.reveal section.title-slide .institution {
+  font-size: 0.9em;
+  color: var(--beamer-muted);
+  font-style: italic;
+}
+.reveal section.title-slide .date {
+  font-size: 0.9em;
+  color: var(--beamer-muted);
+  margin-top: 0.6em;
+}
+.reveal section.title-slide .title-based-on {
+  margin: 0.6em auto 1.2em;
+  max-width: 880px;
+  padding: 0.8em 1.1em;
+  border-left: 4px solid var(--beamer-primary);
+  background: #F6F1FB;
+  text-align: left;
+  font-size: 0.78em;
+  line-height: 1.45;
+  border-radius: 4px;
+}
+.reveal section.title-slide .title-based-on-label {
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--beamer-primary);
+  margin-bottom: 0.35em;
+}
+.reveal section.title-slide .title-paper {
+  margin-bottom: 0.45em;
+}
+.reveal section.title-slide .title-paper a,
+.reveal section.title-slide .title-repo a {
+  color: var(--beamer-primary);
+  text-decoration: underline;
+}
+.reveal section.title-slide .title-repo-note {
+  color: var(--beamer-muted);
+  font-style: italic;
+  margin-left: 0.3em;
+}
+.reveal section.title-slide .title-prepared-by {
+  margin-top: 1.0em;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--beamer-primary);
+}
+
+/* Section divider slide --------------------------------------- */
+.reveal section.section-divider {
+  text-align: center;
+}
+.reveal section.section-divider h2 {
+  font-size: 2.2em;
+  border: none;
+  padding-bottom: 0;
+}
+.reveal section.section-divider .section-number {
+  font-size: 1em;
+  color: var(--beamer-muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.5em;
+}
+
+/* Block environments (Beamer-style theorem/definition/...) ---- */
+.reveal .block {
+  margin: 0.7em 0 1em 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.18);
+}
+.reveal .block-title {
+  padding: 0.35em 0.9em 0.05em 0.9em;
+  font-weight: 400;
+  font-size: 1.05em;
+}
+.reveal .block-content {
+  padding: 0.15em 0.9em 0.55em 0.9em;
+}
+.reveal .block-content > *:first-child { margin-top: 0.2em; }
+.reveal .block-content > *:last-child  { margin-bottom: 0; }
+
+.reveal .theorem    { background: var(--block-theorem-bg); }
+.reveal .theorem    .block-title { color: var(--block-theorem-title); }
+
+.reveal .definition { background: var(--block-definition-bg); }
+.reveal .definition .block-title { color: var(--block-definition-title); }
+
+.reveal .example    { background: var(--block-example-bg); }
+.reveal .example    .block-title { color: var(--block-example-title); }
+
+.reveal .proof      { background: var(--block-proof-bg); }
+.reveal .proof      .block-title { color: var(--block-proof-title); font-style: italic; }
+.reveal .proof      .block-content::after {
+  content: " \220E";       /* QED ∎ */
+  float: right;
+  font-weight: bold;
+}
+
+.reveal .remark     { background: var(--block-remark-bg); }
+.reveal .remark     .block-title { color: var(--block-remark-title); }
+
+/* KaTeX adjustments ------------------------------------------ */
+.reveal .katex { font-size: 1.05em; }
+.reveal .katex-display { margin: 0.6em 0; }
+
+/* Left-aligned display equations (e.g. step-by-step rollouts) */
+.reveal .rollout-eqs .katex-display > .katex {
+  text-align: left;
+}
+.reveal .rollout-eqs .katex-display {
+  text-align: left;
+  margin-left: 1.2em;
+}
+
+/* Step-by-step inline rollout rows: keep one row per equation */
+.reveal .rollout-eqs p {
+  margin: 0.35em 0 0.35em 1.2em;
+  line-height: 1.6;
+}
+.reveal .rollout-eqs p .fragment {
+  display: inline;
+}
+
+/* ---- Step boxes + arrow diagram (i --> j) ------------------ */
+.reveal .step-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0.6em 0 0.5em 0;
+}
+
+.reveal .step-arrow .step-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85em;
+  box-shadow: 1px 1px 3px rgba(0,0,0,0.16);
+}
+.reveal .step-arrow .step-i {
+  background: #DCEAD4;          /* greenish — start */
+  color: #2E7D3E;
+  border: 2px solid #2E7D3E;
+}
+.reveal .step-arrow .step-j {
+  background: #FFE0B2;          /* orange — destination */
+  color: #B07900;
+  border: 2px solid #B07900;
+}
+
+.reveal .step-arrow .arrow {
+  position: relative;
+  flex: 0 0 auto;
+  width: 5em;
+  height: 1.5em;        /* match box height so flex centers cleanly */
+  display: flex;
+  align-items: center;
+}
+/* Arrow line */
+.reveal .step-arrow .arrow::before {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--beamer-primary);
+}
+/* Arrow head */
+.reveal .step-arrow .arrow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid var(--beamer-primary);
+}
+.reveal .step-arrow .arrow .arrow-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--block-definition-bg);
+  color: var(--beamer-primary);
+  padding: 0 0.3em;
+  font-weight: 600;
+  font-size: 0.85em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---- Composition explanation: hand-written paper note ------- */
+/* Reserve some vertical space so the note overlays without
+   pushing later equations around when it appears/disappears.   */
+.reveal .composition-block {
+  position: relative;
+  min-height: 2.2em;
+  margin: 0.4em 0;
+}
+
+/* Variant: position the paper note as an overlay anchored near
+   the top of the slide, so it floats above other content.       */
+.reveal .composition-block.paper-overlay-top {
+  position: absolute;
+  top: 90px;        /* sits below the fixed header bar */
+  left: 0;
+  right: 0;
+  height: 0;
+  margin: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.reveal .composition-block.paper-overlay-top .paper-note {
+  pointer-events: auto;
+}
+
+/* "first" / "then" sub-steps: each on its own indented line,
+   colored to be visually distinct on the cream paper.           */
+.reveal .paper-note .step-first,
+.reveal .paper-note .step-then {
+  display: block;
+  margin-left: 1.6em;
+  margin-top: 0.15em;
+  line-height: 1.5em;
+}
+.reveal .paper-note .step-first {
+  color: #2E7D3E;             /* green — initial composition */
+}
+.reveal .paper-note .step-then {
+  color: var(--beamer-primary); /* purple — final composition */
+}
+.reveal .paper-note .step-first .katex,
+.reveal .paper-note .step-first .katex *,
+.reveal .paper-note .step-then  .katex,
+.reveal .paper-note .step-then  .katex * {
+  color: inherit;
+}
+
+.reveal .paper-note .paper-conclusion {
+  text-align: center;
+  margin-top: 0.4em;
+  font-weight: 700;
+  color: #B07900;             /* amber — final answer */
+}
+.reveal .paper-note .paper-conclusion .katex,
+.reveal .paper-note .paper-conclusion .katex * {
+  color: inherit;
+}
+
+/* Dim the Key-properties block while the paper-note overlay is
+   visible AND not yet dismissed.                                 */
+.reveal section:has(.composition-block.paper-overlay-top
+                    .paper-note.fragment.visible:not(.dismissed)) .block.remark {
+  opacity: 0.25;
+  transition: opacity 0.4s ease;
+}
+.reveal section .block.remark {
+  transition: opacity 0.4s ease;
+}
+
+/* "Gateway to parallel scan" line that appears after dismissing
+   the paper note.                                                */
+.reveal .scan-gateway {
+  text-align: center;
+  margin-top: 0.5em;
+  font-size: 1.05em;
+}
+
+/* ============================================================ */
+/* Interactive scan demo (Setup / Scan / Verify slides)          */
+/* ============================================================ */
+
+.reveal .sd-slide { font-size: 0.78em; }
+
+/* Top-align (no vertical centering) for slides that need every
+   pixel of vertical real estate (e.g. the parallel-scan slide). */
+.reveal .slides > section.sd-top-align {
+  top: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* ---- Setup slide: form on the left, leaf table on the right -- */
+.reveal .sd-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.85fr) 1.15fr;
+  gap: 1.4em;
+  align-items: start;
+}
+
+.reveal .sd-form {
+  background: var(--block-definition-bg);
+  border-radius: 8px;
+  padding: 0.8em 1em 0.9em 1em;
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.12);
+}
+.reveal .sd-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0.35em 0;
+}
+.reveal .sd-row > label {
+  flex: 0 0 5em;
+  font-weight: 600;
+  color: #333;
+}
+.reveal .sd-row > input,
+.reveal .sd-row > select {
+  flex: 1;
+  font: inherit;
+  font-size: 0.95em;
+  padding: 0.25em 0.4em;
+  border: 1px solid #c8b78a;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+}
+
+.reveal .sd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin-top: 0.6em;
+}
+.reveal .sd-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0.5em 0 0.6em 0;
+}
+.reveal button.sd-btn {
+  font: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  padding: 0.35em 0.9em;
+  border-radius: 5px;
+  border: none;
+  background: var(--beamer-primary);
+  color: white;
+  cursor: pointer;
+  box-shadow: 1px 2px 4px rgba(0,0,0,0.18);
+  transition: background 0.15s, transform 0.05s;
+}
+.reveal button.sd-btn:hover  { background: var(--beamer-secondary); }
+.reveal button.sd-btn:active { transform: translateY(1px); }
+.reveal button.sd-btn.sd-ghost {
+  background: white;
+  color: var(--beamer-primary);
+  border: 1.5px solid var(--beamer-primary);
+}
+.reveal button.sd-btn.sd-ghost:hover {
+  background: #efe6f6;
+}
+
+.reveal .sd-leaves-title {
+  color: var(--beamer-primary);
+  font-weight: 700;
+  margin-bottom: 0.4em;
+}
+
+/* ---- Tables (leaf, verify) ----------------------------------- */
+.reveal table.sd-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95em;
+  background: white;
+  box-shadow: 1px 2px 6px rgba(0,0,0,0.12);
+}
+.reveal table.sd-table th {
+  background: var(--beamer-primary);
+  color: white;
+  padding: 0.3em 0.5em;
+  font-weight: 600;
+  text-align: center;
+}
+.reveal table.sd-table td {
+  padding: 0.22em 0.5em;
+  border-bottom: 1px solid #eee;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.reveal table.sd-table td.sd-idx {
+  font-weight: 700;
+  color: var(--beamer-primary);
+}
+.reveal table.sd-table tr:nth-child(even) td { background: #faf7fd; }
+
+.reveal table.sd-verify td.sd-ok      { color: #2E7D3E; font-weight: 700; }
+.reveal table.sd-verify td.sd-bad     { color: #B00020; font-weight: 700; }
+.reveal table.sd-verify td.sd-pending { color: #888; font-style: italic; }
+
+/* ---- Scan slide: status + op box + state grid ---------------- */
+.reveal .sd-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4em;
+  font-size: 1em;
+  color: #333;
+  margin-bottom: 0.3em;
+}
+.reveal .sd-status strong { color: var(--beamer-primary); }
+
+.reveal .sd-op-box {
+  background: #faf6ff;
+  border-left: 4px solid var(--beamer-primary);
+  border-radius: 4px;
+  padding: 0.45em 0.8em;
+  margin: 0.4em 0 0.5em 0;
+  min-height: 4.4em;
+  font-size: 0.95em;
+  color: #222;
+}
+.reveal .sd-op-box.sd-idle {
+  background: #f4f4f7;
+  border-left-color: #aaa;
+  color: #777;
+}
+.reveal .sd-op-box.sd-done {
+  background: #e6f4e6;
+  border-left-color: #2E7D3E;
+}
+.reveal .sd-op-title {
+  font-weight: 700;
+  color: var(--beamer-primary);
+  margin-bottom: 0.15em;
+}
+.reveal .sd-op-line {
+  margin: 0.05em 0;
+  line-height: 1.4em;
+}
+.reveal .sd-op-box .sd-earlier { color: #2E7D3E; font-weight: 600; }
+.reveal .sd-op-box .sd-later   { color: var(--beamer-primary); font-weight: 600; }
+.reveal .sd-op-box .sd-out     { color: #B07900; font-weight: 700; }
+
+.reveal .sd-state-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+}
+.reveal .sd-cell {
+  background: white;
+  border: 1.5px solid #d8d2e6;
+  border-radius: 5px;
+  padding: 0.3em 0.5em;
+  font-size: 0.85em;
+  box-shadow: 1px 1px 3px rgba(0,0,0,0.08);
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s, border-color 0.2s, transform 0.1s;
+}
+.reveal .sd-cell-head {
+  font-weight: 700;
+  color: var(--beamer-primary);
+  border-bottom: 1px solid #ece8f3;
+  margin-bottom: 0.15em;
+  padding-bottom: 0.1em;
+  white-space: nowrap;
+}
+.reveal .sd-cell-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4em;
+}
+.reveal .sd-cell-line .sd-k { color: #777; }
+.reveal .sd-cell.sd-cell-source {
+  background: #e6f4e6;
+  border-color: #2E7D3E;
+}
+.reveal .sd-cell.sd-cell-active {
+  background: #fff3d6;
+  border-color: #B07900;
+  transform: scale(1.05);
+}
+.reveal .sd-cell.sd-cell-final {
+  background: #ede7f6;
+  border-color: var(--beamer-primary);
+}
+
+.reveal .sd-hint { color: #777; font-style: italic; }
+
+.reveal .sd-verify-intro {
+  font-size: 0.95em;
+  margin: 0.2em 0 0.6em 0;
+}
+
+/* ---- Dependency graph (parallel tree) ------------------------ */
+.reveal .sd-tree {
+  margin-top: 0.5em;
+  background: white;
+  border: 1px solid #d8d2e6;
+  border-radius: 6px;
+  padding: 0.3em 0.4em;
+  box-shadow: 1px 1px 4px rgba(0,0,0,0.08);
+}
+.reveal .sd-tree-svg {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  display: block;
+}
+
+.reveal .sd-tree-round-band {
+  fill: rgba(176, 121, 0, 0.10);
+  stroke: rgba(176, 121, 0, 0.45);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.2;
+}
+.reveal .sd-tree-parallel-tag {
+  font-family: "Lato", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  fill: #B07900;
+  text-anchor: end;
+  letter-spacing: 0.04em;
+}
+.reveal .sd-tree-round-label {
+  font-family: "Lato", sans-serif;
+  font-size: 12px;
+  font-style: italic;
+  fill: #666;
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+.reveal .sd-tree-pos-label {
+  font-family: "Lato", sans-serif;
+  font-size: 9.5px;
+  fill: #888;
+  text-anchor: middle;
+}
+
+/* edges */
+.reveal .sd-tree-edge { fill: none; stroke-width: 1.6; }
+.reveal .sd-tree-edge-pending {
+  stroke: #cfc8dc;
+  stroke-dasharray: 3 3;
+}
+.reveal .sd-tree-edge-done {
+  stroke: var(--beamer-primary);
+  opacity: 0.85;
+}
+.reveal .sd-tree-edge-active {
+  stroke: #B07900;
+  stroke-width: 3.2;
+}
+
+/* nodes (default, pending) */
+.reveal .sd-tree-node {
+  fill: #f3f1f7;
+  stroke: #c0bccd;
+  stroke-width: 1.2;
+}
+.reveal .sd-tree-node.sd-tree-leaf {
+  fill: #FFF1D4;
+  stroke: #B07900;
+  stroke-width: 1.4;
+}
+.reveal .sd-tree-node.sd-tree-done {
+  fill: #ede7f6;
+  stroke: var(--beamer-primary);
+  stroke-width: 1.4;
+}
+.reveal .sd-tree-node.sd-tree-pending {
+  fill: #f6f5fa;
+  stroke: #c0bccd;
+  stroke-dasharray: 3 3;
+}
+.reveal .sd-tree-node.sd-tree-active {
+  fill: #fff3d6;
+  stroke: #B07900;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 4px rgba(176,121,0,0.55));
+}
+.reveal .sd-tree-node.sd-tree-source-earlier {
+  fill: #DCEAD4;
+  stroke: #2E7D3E;
+  stroke-width: 2;
+}
+.reveal .sd-tree-node.sd-tree-source-later {
+  fill: #E5DDF0;
+  stroke: var(--beamer-primary);
+  stroke-width: 2;
+}
+
+.reveal .sd-tree-node-text {
+  font-family: "Lato", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  fill: #333;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+/* legend (HTML-based, sits below the tree box) */
+.reveal .sd-tree-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.4em;
+  margin-top: 0.4em;
+  font-size: 0.85em;
+  color: #555;
+}
+.reveal .sd-tree-legend-row .sd-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.reveal .sd-tree-legend-row .sd-legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  border-width: 1.5px;
+  border-style: solid;
+}
+.reveal .sd-tree-legend-row .sd-legend-swatch.sd-tree-source-earlier {
+  background: #DCEAD4;
+  border-color: #2E7D3E;
+}
+.reveal .sd-tree-legend-row .sd-legend-swatch.sd-tree-source-later {
+  background: #E5DDF0;
+  border-color: var(--beamer-primary);
+}
+.reveal .sd-tree-legend-row .sd-legend-swatch.sd-tree-active {
+  background: #fff3d6;
+  border-color: #B07900;
+}
+.reveal .sd-tree-legend-row .sd-legend-swatch.sd-tree-done {
+  background: #ede7f6;
+  border-color: var(--beamer-primary);
+}
+
+.reveal .paper-note {
+  position: absolute;
+  top: -0.3em;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.4deg);
+  width: 78%;
+  padding: 0.9em 1.2em 1em 1.2em;
+  background-color: #FFFBEA;
+  background-image:
+    linear-gradient(#cfdef6 1px, transparent 1px);
+  background-size: 100% 1.55em;
+  background-position: 0 1.4em;
+  border: 1px solid #E8DFA6;
+  box-shadow:
+    3px 4px 10px rgba(0,0,0,0.18),
+    inset 0 0 30px rgba(180,150,80,0.06);
+  font-family: "Caveat", "Kalam", "Patrick Hand", cursive;
+  font-size: 0.95em;
+  color: #2c2a26;
+  line-height: 1.55em;
+  z-index: 10;
+  text-align: left;
+}
+
+/* A little piece of "tape" at the top corner */
+.reveal .paper-note .paper-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 70px;
+  height: 18px;
+  background: rgba(255, 230, 130, 0.55);
+  border: 1px solid rgba(200, 170, 60, 0.35);
+  box-shadow: 1px 1px 2px rgba(0,0,0,0.08);
+}
+
+.reveal .paper-note .paper-note-title {
+  font-family: "Caveat", "Kalam", cursive;
+  font-weight: 700;
+  font-size: 1.5em;
+  color: #4D2882;
+  text-align: center;
+  margin-bottom: 0.3em;
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: rgba(77,40,130,0.4);
+}
+
+.reveal .paper-note p {
+  margin: 0.15em 0;
+  line-height: 1.55em;
+}
+
+/* Inline KaTeX inside the paper note: keep math readable but
+   sized so it sits on the ruled lines.                         */
+.reveal .paper-note .katex {
+  font-size: 0.85em;
+}
+.reveal .paper-note .paper-eq {
+  display: inline-block;
+  margin-left: 0.3em;
+}
+
+/* Dismiss the paper note: triggered by JS when the next fragment
+   carrying [data-dismiss] becomes visible.                       */
+.reveal .paper-note {
+  transition: opacity 0.45s ease, visibility 0.45s ease,
+              transform 0.45s ease;
+}
+.reveal .paper-note.dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%) rotate(-1.4deg) translateY(-12px);
+}
+
+/* Code blocks ------------------------------------------------- */
+.reveal pre {
+  box-shadow: none;
+  width: 100%;
+  font-size: 0.65em;
+}
+.reveal code { font-family: "Fira Code", "Consolas", monospace; }
+
+.reveal .jax-slide {
+  font-size: 0.86em;
+}
+.reveal .jax-doc-ref {
+  font-size: 0.72em;
+  color: var(--beamer-muted);
+  margin-top: 0.3em;
+}
+.reveal .jax-code-slide {
+  font-size: 0.78em;
+}
+.reveal .jax-code-slide pre {
+  font-size: 0.43em;
+  margin: 0.1em 0 0.35em 0;
+}
+.reveal .jax-code-slide .block {
+  margin-top: 0.15em;
+}
+.reveal .jax-result-block .block-content {
+  padding-top: 0.05em;
+  padding-bottom: 0.35em;
+}
+.reveal table.jax-result-table {
+  width: 100%;
+  margin: 0.1em auto 0 auto;
+  font-size: 0.72em;
+  box-shadow: 1px 2px 5px rgba(0,0,0,0.12);
+}
+.reveal table.jax-result-table th {
+  padding: 0.2em 0.45em;
+}
+.reveal table.jax-result-table td {
+  padding: 0.14em 0.45em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.reveal table.jax-result-table td.sd-ok {
+  color: #2E7D3E;
+  font-weight: 700;
+}
+
+.reveal .worth-slide {
+  font-size: 0.82em;
+}
+.reveal .worth-headline {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin: 0.1em 0 0.65em 0;
+  padding: 0.45em 0.75em;
+  border-left: 5px solid #B07900;
+  border-radius: 6px;
+  background: #FFF1D4;
+  color: #2b2415;
+  font-size: 1.08em;
+  box-shadow: 1px 2px 6px rgba(0,0,0,0.12);
+}
+.reveal .worth-headline-icon {
+  font-size: 1.35em;
+  line-height: 1;
+}
+.reveal .worth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8em;
+  align-items: stretch;
+}
+.reveal .worth-grid .block {
+  margin: 0 0 0.65em 0;
+  height: 100%;
+}
+.reveal table.worth-table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 0.25em auto 0.65em auto;
+  font-size: 0.82em;
+  box-shadow: 1px 2px 6px rgba(0,0,0,0.12);
+}
+.reveal table.worth-table .worth-col-method { width: 22%; }
+.reveal table.worth-table .worth-col-work { width: 30%; }
+.reveal table.worth-table .worth-col-depth { width: 20%; }
+.reveal table.worth-table .worth-col-message { width: 28%; }
+.reveal table.worth-table th {
+  padding: 0.24em 0.55em;
+  text-align: center;
+}
+.reveal table.worth-table td {
+  padding: 0.2em 0.55em;
+  text-align: center;
+  vertical-align: middle;
+}
+.reveal table.worth-table th:first-child,
+.reveal table.worth-table td:first-child {
+  color: var(--beamer-primary);
+  font-weight: 700;
+  text-align: left;
+}
+.reveal table.worth-table th:nth-child(4),
+.reveal table.worth-table td:nth-child(4) {
+  text-align: left;
+}
+.reveal table.worth-table td:nth-child(2),
+.reveal table.worth-table td:nth-child(3) {
+  white-space: nowrap;
+}
+.reveal table.worth-table tr:nth-child(even) td {
+  background: #faf7fd;
+}
+.reveal .worth-slide .block.theorem {
+  margin-top: 0.3em;
+}
+.reveal .worth-slider-block .block-content {
+  padding-top: 0.3em;
+}
+.reveal .worth-bars {
+  display: grid;
+  gap: 0.45em;
+}
+.reveal .worth-bar-row {
+  display: grid;
+  grid-template-columns: 210px 1fr 105px;
+  gap: 0.65em;
+  align-items: center;
+}
+.reveal .worth-bar-row label {
+  color: #3a3444;
+  font-weight: 700;
+  font-size: 0.88em;
+}
+.reveal .worth-bar {
+  height: 18px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #d4c9e5;
+  border-radius: 4px;
+  background: white;
+}
+.reveal .worth-fill {
+  height: 100%;
+  transition: width 0.35s ease;
+}
+.reveal .worth-fill.worth-seq {
+  background: #A52A2A;
+}
+.reveal .worth-fill.worth-par {
+  background: #2E7D3E;
+}
+.reveal .worth-bar-label {
+  color: #4c4658;
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reveal .worth-bar-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--beamer-primary);
+}
+.reveal .worth-paper-block.paper-overlay-top {
+  top: 170px;
+  z-index: 35;
+}
+.reveal .worth-paper-block.paper-overlay-top .paper-note {
+  width: 82%;
+  padding: 0.8em 1.05em 0.85em 1.05em;
+  font-size: 0.86em;
+  line-height: 1.45em;
+}
+.reveal .worth-paper-block .paper-note-title {
+  font-size: 1.45em;
+  margin-bottom: 0.2em;
+}
+.reveal .worth-paper-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+.reveal .worth-paper-method-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+.reveal .worth-paper-method-title b {
+  color: var(--beamer-primary);
+  font-size: 1.1em;
+}
+.reveal .worth-paper-method-title span {
+  color: #B07900;
+  font-weight: 700;
+}
+.reveal .worth-paper-method p {
+  margin: 0.08em 0 0.08em 1.1em;
+}
+.reveal .worth-paper-block .paper-conclusion {
+  margin: 0.25em 0 0 0;
+}
+.reveal .worth-slide:has(.worth-paper-block.paper-overlay-top
+                    .paper-note.fragment.visible:not(.dismissed)) .worth-headline,
+.reveal .worth-slide:has(.worth-paper-block.paper-overlay-top
+                    .paper-note.fragment.visible:not(.dismissed)) .worth-grid,
+.reveal .worth-slide:has(.worth-paper-block.paper-overlay-top
+                    .paper-note.fragment.visible:not(.dismissed)) .worth-table {
+  opacity: 0.12;
+  transition: opacity 0.35s ease;
+}
+.reveal .worth-headline,
+.reveal .worth-grid,
+.reveal .worth-table {
+  transition: opacity 0.35s ease;
+}
+
+/* Tables ------------------------------------------------------ */
+.reveal table {
+  margin: 0.5em auto;
+  border-collapse: collapse;
+}
+.reveal table th {
+  background: var(--beamer-primary);
+  color: white;
+  padding: 0.4em 0.8em;
+}
+.reveal table td {
+  border-bottom: 1px solid #ccc;
+  padding: 0.3em 0.8em;
+}
+
+/* Figure caption ---------------------------------------------- */
+.reveal figure { margin: 0.5em auto; text-align: center; }
+.reveal figcaption {
+  font-size: 0.8em;
+  color: var(--beamer-muted);
+  font-style: italic;
+  margin-top: 0.3em;
+}
+
+/* References slide -------------------------------------------- */
+.reveal .references {
+  font-size: 0.7em;
+}
+.reveal .references li {
+  margin-bottom: 0.4em;
+}
+
+/* ============================================================ */
+/* HEADER BAR — holds the slide title (Beamer's frametitle)     */
+/* ============================================================ */
+#beamer-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: clamp(50px, 7.5vh, 110px);
+  background: var(--beamer-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(20px, 2.5vw, 50px);
+  font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(22px, 3.2vh, 38px);
+  font-weight: 800;
+  z-index: 30;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+#beamer-header .section-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* KaTeX-rendered math inside the header bar should inherit
+   the header's white text color.                              */
+#beamer-header .section-name .katex,
+#beamer-header .section-name .katex * {
+  color: inherit;
+}
+
+/* Hide header on title slide for a cleaner look --------------- */
+body.on-title #beamer-header { display: none; }
+
+/* Make sure slide content does not collide with header -------- */
+/* Reserve room for the fixed header by giving every regular
+   section equal top + bottom padding. The padding lives INSIDE
+   the section, so reveal's vertical centering still treats the
+   visible content as centered between header and slide bottom. */
+.reveal .slides { padding-top: 0; padding-bottom: 0; }
+.reveal .slides > section:not(.title-slide),
+.reveal .slides > section:not(.title-slide) > section {
+  padding-top: 100px;
+  padding-bottom: 30px;
+  box-sizing: border-box;
+}
+
+/* Reveal default slide-number widget hidden ------------------- */
+.reveal .slide-number { display: none !important; }
+
+/* Progress bar — make it visible above the default subtle one - */
+.reveal .progress {
+  color: var(--beamer-primary);
+  height: 6px;
+}

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Temporal Parallelization for Optimal Control</title>
+
+  <!-- ============================================================ -->
+  <!-- Reveal.js core CSS                                           -->
+  <!-- ============================================================ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+
+  <!-- ============================================================ -->
+  <!-- KaTeX (LaTeX math) - clean, fast equation rendering          -->
+  <!-- ============================================================ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+  <!-- ============================================================ -->
+  <!-- Code highlighting for code listings                          -->
+  <!-- ============================================================ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+
+  <!-- ============================================================ -->
+  <!-- Lato font (a Beamer-friendly sans-serif)                     -->
+  <!-- ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header (populated by JS) -->
+  <div id="beamer-header"><span class="section-name">&nbsp;</span></div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- =====================================================
+           TITLE SLIDE
+           ===================================================== -->
+      <section class="title-slide" data-section="">
+        <h1>Temporal Parallelization for Optimal Control</h1>
+        <div class="subtitle">A step-by-step walkthrough</div>
+
+        <div class="title-based-on">
+          <div class="title-based-on-label">Based on</div>
+          <div class="title-paper">
+            S. Särkkä and Á. F. García-Fernández,
+            &ldquo;<a href="https://ieeexplore.ieee.org/document/9697418" target="_blank" rel="noopener">Temporal Parallelization of Dynamic Programming and Linear Quadratic Control</a>,&rdquo;
+            <i>IEEE Transactions on Automatic Control</i>, 2023.
+          </div>
+          <div class="title-repo">
+            Reference code:
+            <a href="https://github.com/casiacob/parallel-optimal-control" target="_blank" rel="noopener">github.com/casiacob/parallel-optimal-control</a>
+            <span class="title-repo-note">(JAX implementation of parallel optimal control)</span>
+          </div>
+        </div>
+
+        <div class="title-prepared-by">Prepared by Gokhan Alcan</div>
+        <div class="date">May 2026</div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 1 — Our Toy System
+           ===================================================== -->
+      <section data-section="Our Toy System">
+        <h2>Our Toy System</h2>
+        <p>We have a tiny scalar linear time-varying discrete system:</p>
+        <div>
+        $$
+          x_{k+1} \;=\; a_k\, x_k \;+\; b_k\, u_k, \qquad k = 0,\dots,T-1.
+        $$
+        </div>
+        <ul>
+          <li class="fragment">$x_k \in \mathbb{R}$ — single state</li>
+          <li class="fragment">$u_k \in \mathbb{R}$ — single control</li>
+          <li class="fragment">$a_k, b_k$ given for each discrete step</li>
+        </ul>
+        <div class="block example fragment">
+          <div class="block-title"><b>Our problem is:</b></div>
+          <div class="block-content">
+            <ul>
+              <li class="fragment">Given:</li>
+              <ul>
+                <li class="fragment">$x_0$: initial state</li>
+                <li class="fragment">$a_k$, $b_k$: dynamics (<i>linear and time-varying</i>)</li>
+                <li class="fragment">$u_{0:T-1}$: input trajectory</li>
+              </ul>
+              <li class="fragment">Compute:</li>
+              <ul>
+                <li class="fragment">$x_1, x_2, \dots, x_T$</li>
+              </ul>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 2 — The naive way
+           ===================================================== -->
+      <section data-section="The naive way">
+        <h2>The naive way</h2>
+<pre><code class="language-python" data-trim data-noescape>
+x = x0
+xs = [x0]
+for k in range(T):
+    x = a[k] * x + b[k] * u[k]
+    xs.append(x)
+</code></pre>
+        <ul>
+          <li class="fragment">$T$ steps. Each step waits for the previous one.</li>
+          <li class="fragment">Depth $= T \;\Rightarrow\;$ complexity is $\mathcal{O}(T)$.</li>
+          <li class="fragment">We need something better!</li>
+        </ul>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 3 — Cast as an affine function
+           ===================================================== -->
+      <section data-section="Cast as an affine function">
+        <h2>Cast as an affine function</h2>
+
+        <p class="fragment">Each step is an <b>affine map</b> in $x$:</p>
+
+        <div class="block definition fragment">
+          <div class="block-title">Per-step affine form</div>
+          <div class="block-content">
+            <p class="fragment">Remember $a_k$, $b_k$, $u_k$ were <b>given</b>.</p>
+            <div class="fragment">
+            $$
+              f_k(\boldsymbol{\color{red} x})
+              \;=\; {\color{blue} a_k}\, \boldsymbol{\color{red} x}
+              \;+\; {\color{blue} b_k}\, {\color{blue} u_k}.
+            $$
+            </div>
+            <p class="fragment">
+              Here only $\boldsymbol{\color{red} x}$ is the &ldquo;carry&rdquo;
+              variable through the temporal calculations.
+            </p>
+            <p class="fragment">
+              So, the transition dynamics become an <b>affine function of</b>
+              $\boldsymbol{\color{red} x}$:
+            </p>
+            <div class="fragment">
+            $$
+              f_k(\boldsymbol{\color{red} x})
+              \;=\; {\color{blue} F_k}\, \boldsymbol{\color{red} x}
+              \;+\; {\color{blue} c_k},
+              \qquad
+              {\color{blue} F_k} = {\color{blue} a_k}, \quad
+              {\color{blue} c_k} = {\color{blue} b_k}\, {\color{blue} u_k}.
+            $$
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =====================================================
+           SLIDE 4 — Rollout as composition
+           ===================================================== -->
+      <section data-section="Rollout as a composition">
+        <h2>Rollout as a composition</h2>
+
+        <p class="fragment">How do we calculate $x_k$ from $x_0$?</p>
+
+        <div class="rollout-eqs">
+          <p class="fragment">
+            $x_1 \;=\; f_0(x_0)$
+            <span class="fragment" style="color: var(--block-example-title); margin-left: 0.8em;">
+              (Remember $f_0(x_0) = {\color{blue} F_0}\, x_0 + {\color{blue} c_0}$)
+            </span>
+          </p>
+
+          <p class="fragment">
+            $x_2 \;=\; f_1(x_1)$<!--
+            --><span class="fragment">$\;=\; f_1\!\big(f_0(x_0)\big)$</span><!--
+            --><span class="fragment">$\;=\; (f_1 \circ f_0)(x_0)$</span>
+          </p>
+
+          <div class="composition-block">
+            <div class="paper-note fragment fade-in" data-paper-id="composition">
+              <div class="paper-tape"></div>
+              <div class="paper-note-title">What is composition?</div>
+
+              <p class="fragment">
+                &ldquo;Apply $f_0$ first, <i>then</i> apply $f_1$&rdquo;:
+                <span class="paper-eq">$(f_1 \circ f_0)(x) \;=\; f_1\!\big(f_0(x)\big)$</span>
+              </p>
+
+              <p class="fragment"><b>Why?</b> It collapses a chain of steps into <i>one</i> map.</p>
+
+              <p class="fragment">
+                <b>Tiny example.</b> Let
+                <span class="paper-eq">$f_0(x) = 2x + 2$</span>
+                and
+                <span class="paper-eq">$f_1(x) = 3x + 1$.</span>
+              </p>
+
+              <p class="fragment">
+                <span class="paper-eq">
+                  $(f_1 \circ f_0)(x) = f_1(2x + 2) = 3(2x + 2) + 1 = 6x + 7.$
+                </span>
+              </p>
+
+              <p class="fragment">
+                So the chain $f_0 \to f_1$ is the single map
+                $x \mapsto 6x + 7.$ &nbsp;✓
+              </p>
+            </div>
+
+            <p class="fragment" data-dismiss="composition">
+              $x_3 \;=\; f_2(x_2)$<!--
+              --><span class="fragment">$\;=\; (f_2 \circ f_1 \circ f_0)(x_0)$</span>
+            </p>
+          </div>
+
+          <div class="fragment" style="font-size: 1.2em; padding-left: 1.2em;">$\vdots$</div>
+
+          <p class="fragment">
+            $x_k \;=\; (f_{k-1} \circ \cdots \circ f_1 \circ f_0)(x_0).$
+          </p>
+        </div>
+
+        <div class="block remark fragment">
+          <div class="block-title">💡 Key idea</div>
+          <div class="block-content">
+            If we can
+            <b style="color: var(--beamer-primary);">combine these affine maps</b>
+            in parallel, we no longer need to wait step by step.
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 5 — Composition of affines is affine
+           ===================================================== -->
+      <section data-section="Composition of affines is affine">
+        <h2>Composition of affines is affine</h2>
+
+        <div class="block definition fragment">
+          <div class="block-title">What is $f_{ij}$?</div>
+          <div class="block-content">
+            $f_{ij}$ is the affine map that takes the state from step $i$ to step $j$:
+
+            <div class="step-arrow">
+              <span class="step-box step-i">$i$</span>
+              <span class="arrow">
+                <span class="arrow-label">$f_{ij}$</span>
+              </span>
+              <span class="step-box step-j">$j$</span>
+            </div>
+
+            $$
+              f_{ij}(x_i) \;=\; x_j,
+              \qquad
+              f_{ij} \;=\; f_{j-1} \circ f_{j-2} \circ \cdots \circ f_{i}.
+            $$
+            <div class="fragment" style="margin-top: 0.4em; color: #2E7D3E;">
+              <b>Example.</b> &nbsp;
+              ${\color{#2E7D3E} f_{15} \;=\; f_{4} \circ f_{3} \circ f_{2} \circ f_{1},
+              \qquad f_{15}(x_1) = x_5.}$
+            </div>
+          </div>
+        </div>
+
+        <div class="block theorem fragment">
+          <div class="block-title">Two affines compose to one</div>
+          <div class="block-content">
+            <div style="font-size: 0.8em; font-style: italic; color: var(--beamer-muted);">
+              (with $i < j < k$)
+            </div>
+            If $f_{ij}(x) = F_{ij}\, x + c_{ij}$ and
+            $f_{jk}(x) = F_{jk}\, x + c_{jk}$, then
+            <div class="fragment">
+            $$
+              f_{jk}\!\circ\! f_{ij}(x)
+              \;=\; F_{jk}(F_{ij}\, x + c_{ij}) + c_{jk}
+            $$
+            </div>
+            <div class="fragment">
+            $$
+              \;=\; \underbrace{(F_{jk}\, F_{ij})}_{F_{ik}}\, x
+                  + \underbrace{(F_{jk}\, c_{ij} + c_{jk})}_{c_{ik}}
+              \;\;\Longrightarrow\;\; f_{ik}(x).
+            $$
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =====================================================
+           SLIDE — The combine operator
+           ===================================================== -->
+      <section data-section="The combine operator">
+        <h2>The combine operator</h2>
+
+        <p class="fragment">Two affine maps go in. <b>One</b> affine map comes out:</p>
+
+        <div class="block example fragment">
+          <div class="block-title">Definition of $\oplus$</div>
+          <div class="block-content">
+            $$
+              \begin{aligned}
+                f_{jk}             & \;\oplus\; f_{ij}             & \;=\; & f_{ik} \\
+                (F_{jk},\, c_{jk}) & \;\oplus\; (F_{ij},\, c_{ij}) & \;=\; & (F_{ik},\, c_{ik})
+              \end{aligned}
+            $$
+            <div class="fragment">
+            $$
+              \text{where}\quad
+              F_{ik} \;=\; F_{jk}\, F_{ij}, \qquad
+              c_{ik} \;=\; F_{jk}\, c_{ij} + c_{jk}.
+            $$
+            </div>
+          </div>
+        </div>
+
+        <p class="fragment" style="font-size: 0.8em; color: var(--beamer-muted);">
+          This is exactly <code>combine_fc</code> in
+          <code>parallel-optimal-control/paroc/_parallel.py</code>.
+        </p>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — Why ⊕ is special
+           ===================================================== -->
+      <section data-section="Why ⊕ is special">
+        <h2>Why $\oplus$ is special</h2>
+
+        <div class="block remark fragment">
+          <div class="block-title">🔑 Key properties</div>
+          <div class="block-content">
+            <p class="fragment">
+              ✅ Affine $\circ$ Affine $=$ Affine $\quad \Longrightarrow \quad$ the family is <i>closed</i> under $\oplus$.
+            </p>
+            <p class="fragment">
+              ⚡ <b style="color: var(--beamer-primary);">Most importantly</b>,
+              $\oplus$ is <b style="color: var(--beamer-primary);">associative</b>:
+              the grouping of pairwise combines doesn&rsquo;t matter.
+              $$
+                (f_a \oplus f_b) \oplus f_c \;=\; f_a \oplus (f_b \oplus f_c).
+              $$
+            </p>
+          </div>
+        </div>
+
+        <div class="composition-block paper-overlay-top">
+          <div class="paper-note fragment fade-in" data-paper-id="assoc">
+            <div class="paper-tape"></div>
+            <div class="paper-note-title">🧮 Tiny associativity check</div>
+
+            <p class="fragment">
+              Let $f_a(x) = 3x + 2$, &nbsp; $f_b(x) = x - 1$, &nbsp; $f_c(x) = 5x + 1.$
+            </p>
+
+            <p class="fragment">
+              <b>Left first:</b> $\;(f_a \oplus f_b) \oplus f_c$
+              <span class="step-first fragment">
+                <b>first:</b> $f_a \circ f_b : x \mapsto 3(x - 1) + 2 = 3x - 1$
+              </span>
+              <span class="step-then fragment">
+                <b>then on $f_c$:</b> $\;x \mapsto 3(5x + 1) - 1 = 15x + 2$
+              </span>
+            </p>
+
+            <p class="fragment">
+              <b>Right first:</b> $\;f_a \oplus (f_b \oplus f_c)$
+              <span class="step-first fragment">
+                <b>first:</b> $f_b \circ f_c : x \mapsto (5x + 1) - 1 = 5x$
+              </span>
+              <span class="step-then fragment">
+                <b>then $f_a$:</b> $\;x \mapsto 3(5x) + 2 = 15x + 2$
+              </span>
+            </p>
+
+            <p class="fragment paper-conclusion">
+              Same map either way: $\;x \mapsto 15x + 2.$ &nbsp;✓
+            </p>
+          </div>
+        </div>
+
+        <p class="fragment scan-gateway" data-dismiss="assoc">
+          🚀 This is the gateway to
+          <b style="color: var(--beamer-primary);">parallel scan</b>:
+          <br>we can split, combine in any order, and still get the same answer.
+        </p>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — Setup the problem (interactive demo)
+           ===================================================== -->
+      <section data-section="Setup the problem" class="sd-slide">
+        <h2>Setup the problem</h2>
+
+        <div class="sd-setup-grid">
+          <div class="sd-form">
+            <div class="sd-row">
+              <label>$x_0$</label>
+              <input type="number" id="sd-x0" step="0.1" value="1">
+            </div>
+            <div class="sd-row">
+              <label>$T$</label>
+              <select id="sd-T">
+                <option>4</option>
+                <option selected>8</option>
+                <option>16</option>
+              </select>
+            </div>
+            <div class="sd-row">
+              <label>$a_k, b_k$</label>
+              <select id="sd-coef">
+                <option value="uniform" selected>uniform</option>
+                <option value="random">random</option>
+              </select>
+            </div>
+            <div class="sd-row">
+              <label>$u_k$</label>
+              <select id="sd-u">
+                <option value="alt" selected>$(-1)^k$</option>
+                <option value="random">random</option>
+              </select>
+            </div>
+            <div class="sd-row">
+              <label>seed</label>
+              <input type="number" id="sd-seed" step="1" value="42">
+            </div>
+            <div class="sd-buttons">
+              <button class="sd-btn" id="sd-btn-build">Build elements</button>
+              <button class="sd-btn" id="sd-btn-reroll">🎲 Reroll</button>
+              <button class="sd-btn sd-ghost" id="sd-btn-reset">Reset defaults</button>
+            </div>
+          </div>
+
+          <div class="sd-leaves">
+            <div class="sd-leaves-title">Leaf elements: $f_{k,k+1}(x) = a_k\, x + b_k\, u_k$</div>
+            <div id="sd-leaf-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — Run the parallel scan (interactive demo)
+           ===================================================== -->
+      <section data-section="Run the parallel scan" class="sd-slide sd-top-align">
+        <h2>Run the parallel scan</h2>
+
+        <div class="sd-status">
+          <span>round <strong id="sd-stat-round">0</strong> / <span id="sd-stat-rounds">—</span></span>
+          <span>combines: <strong id="sd-stat-combines">0</strong></span>
+          <span>sequential needs: <strong id="sd-stat-seq">—</strong></span>
+        </div>
+
+        <div class="sd-controls">
+          <button class="sd-btn" id="sd-btn-next">Next step</button>
+          <button class="sd-btn" id="sd-btn-round">Next round</button>
+          <button class="sd-btn" id="sd-btn-all">Run all</button>
+          <button class="sd-btn sd-ghost" id="sd-btn-restart">Restart scan</button>
+        </div>
+
+<div id="sd-op-box" class="sd-op-box sd-idle"></div>
+        <div id="sd-state-grid" class="sd-state-grid"></div>
+        <div id="sd-tree" class="sd-tree"></div>
+        <div class="sd-tree-legend-row">
+          <span class="sd-legend-item"><span class="sd-legend-swatch sd-tree-source-earlier"></span>earlier</span>
+          <span class="sd-legend-item"><span class="sd-legend-swatch sd-tree-source-later"></span>later</span>
+          <span class="sd-legend-item"><span class="sd-legend-swatch sd-tree-active"></span>result</span>
+          <span class="sd-legend-item"><span class="sd-legend-swatch sd-tree-done"></span>done</span>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — Verify against the sequential rollout
+           ===================================================== -->
+      <section data-section="Check against the sequential rollout" class="sd-slide">
+        <h2>Check against the sequential rollout</h2>
+
+        <p class="sd-verify-intro">
+          When the scan finishes, position $k$ holds $f_{0,k+1}$ &mdash; so
+          $\;x_{k+1} = F_{0,k+1}\, x_0 + c_{0,k+1}.$
+        </p>
+
+        <div id="sd-verify-table"></div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — JAX has associative scan
+           ===================================================== -->
+      <section data-section="JAX has associative scan" class="jax-slide">
+        <h2>JAX has associative scan</h2>
+
+        <div class="block theorem fragment">
+          <div class="block-title"><code>jax.lax.associative_scan</code></div>
+          <div class="block-content">
+            <p>
+              JAX already provides the operation we just built:
+              <code>lax.associative_scan(fn, elems, reverse=False, axis=0)</code>.
+            </p>
+            <p class="fragment">
+              It returns prefix results
+              $[a,\; fn(a,b),\; fn(fn(a,b),c),\dots]$
+              using an associative binary operation.
+            </p>
+          </div>
+        </div>
+
+        <div class="block definition fragment">
+          <div class="block-title">How to set it up for this problem</div>
+          <div class="block-content">
+            <ul>
+              <li><code>fn</code>: combine two affine maps; it must be associative.</li>
+              <li class="fragment"><code>elems</code>: the leaf maps, for example <code>(F_leaf, c_leaf)</code> with shape <code>(T,)</code>.</li>
+              <li class="fragment"><code>axis</code>: the time dimension to scan over; here <code>axis=0</code>.</li>
+              <li class="fragment"><code>reverse</code>: keep <code>False</code> for the forward rollout; use <code>True</code> for suffix-style scans.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block remark fragment">
+          <div class="block-title">Order convention</div>
+          <div class="block-content">
+            JAX calls <code>fn(left_prefix, right_block)</code>. For our notation,
+            that means the implementation computes
+            $f_{jk} \oplus f_{ij} = f_{ik}$ internally as
+            <code>combine(earlier=f_ij, later=f_jk)</code>.
+          </div>
+        </div>
+
+        <p class="jax-doc-ref fragment">
+          Source: official JAX documentation for <code>jax.lax.associative_scan</code>.
+        </p>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — JAX code for the toy rollout
+           ===================================================== -->
+      <section data-section="JAX code for the toy rollout" class="jax-code-slide sd-top-align">
+        <h2>JAX code for the toy rollout</h2>
+
+<pre><code class="language-python" data-trim>
+import jax.numpy as jnp
+from jax import jit, lax
+
+
+@jit
+def rollout_parallel(x0, a, b, u):
+    elems = (a, b * u)  # leaves: (F_k, c_k)
+
+    def combine(earlier, later):
+        F_ij, c_ij = earlier   # f_{i,j}
+        F_jk, c_jk = later     # f_{j,k}
+        return F_jk * F_ij, F_jk * c_ij + c_jk
+
+    F_prefix, c_prefix = lax.associative_scan(combine, elems, axis=0)
+    return jnp.concatenate([
+        jnp.asarray(x0)[None],
+        F_prefix * x0 + c_prefix,
+    ])
+
+
+T = 8
+k = jnp.arange(T)
+xs = rollout_parallel(
+    1.0,
+    0.9 * jnp.ones(T),
+    0.5 * jnp.ones(T),
+    jnp.where(k % 2 == 0, 1.0, -1.0),
+)
+</code></pre>
+
+        <div class="block example fragment jax-result-block">
+          <div class="block-title">Output: scan vs sequential</div>
+          <div class="block-content">
+            <table class="jax-result-table">
+              <thead>
+                <tr>
+                  <th><i>k</i></th>
+                  <th><code>xs[k]</code> from scan</th>
+                  <th>sequential</th>
+                  <th>match?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>0</td><td>1.000000</td><td>1.000000</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>1</td><td>1.400000</td><td>1.400000</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>2</td><td>0.760000</td><td>0.760000</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>3</td><td>1.184000</td><td>1.184000</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>4</td><td>0.565600</td><td>0.565600</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>5</td><td>1.009040</td><td>1.009040</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>6</td><td>0.408136</td><td>0.408136</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>7</td><td>0.867322</td><td>0.867322</td><td class="sd-ok">&#10003;</td></tr>
+                <tr><td>8</td><td>0.280590</td><td>0.280590</td><td class="sd-ok">&#10003;</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE — When is scan worth it?
+           ===================================================== -->
+      <section data-section="When is scan worth it?" class="worth-slide">
+        <h2>When is scan worth it?</h2>
+
+        <div class="worth-headline fragment">
+          <span class="worth-headline-icon">⚖️</span>
+          Associative scan trades <b>more total work</b> for <b>much lower depth</b>.
+        </div>
+
+        <div class="worth-grid">
+          <div class="block remark fragment">
+            <div class="block-title">❌ On one core</div>
+            <div class="block-content">
+              Sequential wins: it does only $T-1$ combines, while scan adds extra
+              combines and overhead.
+            </div>
+          </div>
+
+          <div class="block example fragment">
+            <div class="block-title">⚡ On many cores</div>
+            <div class="block-content">
+              Scan can win because independent combines run at the same time:
+              $T_\text{par} \approx \text{depth}\cdot\tau + \text{overhead}$.
+            </div>
+          </div>
+        </div>
+
+        <table class="worth-table fragment">
+          <colgroup>
+            <col class="worth-col-method">
+            <col class="worth-col-work">
+            <col class="worth-col-depth">
+            <col class="worth-col-message">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>method</th>
+              <th>work</th>
+              <th>depth</th>
+              <th>message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sequential</td>
+              <td>$T-1$</td>
+              <td>$T-1$</td>
+              <td>least work</td>
+            </tr>
+            <tr>
+              <td>Hillis-Steele</td>
+              <td>$T\log_2T - T + 1$</td>
+              <td>$\log_2T$</td>
+              <td>low depth</td>
+            </tr>
+            <tr>
+              <td>Blelloch</td>
+              <td>$2(T-1)$</td>
+              <td>$2\log_2T$</td>
+              <td>work-efficient scan</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="composition-block paper-overlay-top worth-paper-block">
+          <div class="paper-note fragment fade-in" data-paper-id="worth-calc">
+            <div class="paper-tape"></div>
+            <div class="paper-note-title">🧮 Plug in $T=8,16$</div>
+
+            <div class="worth-paper-stack">
+              <div class="worth-paper-method">
+                <div class="worth-paper-method-title">
+                  <b>Hillis-Steele</b>
+                  <span>$W=T\log_2T - T + 1,\quad D=\log_2T$</span>
+                </div>
+                <p>$T=8:\; W=8\cdot3-8+1=17,\quad D=3$</p>
+                <p>$T=16:\; W=16\cdot4-16+1=49,\quad D=4$</p>
+              </div>
+
+              <div class="worth-paper-method">
+                <div class="worth-paper-method-title">
+                  <b>Blelloch</b>
+                  <span>$W=2(T-1),\quad D=2\log_2T$</span>
+                </div>
+                <p>$T=8:\; W=2(8-1)=14,\quad D=2\cdot3=6$</p>
+                <p>$T=16:\; W=2(16-1)=30,\quad D=2\cdot4=8$</p>
+              </div>
+            </div>
+
+            <p class="paper-conclusion">
+              Blelloch does less work; Hillis-Steele has fewer rounds.
+            </p>
+          </div>
+        </div>
+
+        <div class="block theorem fragment worth-slider-block" data-dismiss="worth-calc">
+          <div class="block-title">🎛️ Try the horizon</div>
+          <div class="block-content">
+            <div class="worth-bars">
+              <div class="worth-bar-row">
+                <label>Sequential depth</label>
+                <div class="worth-bar">
+                  <div class="worth-fill worth-seq" id="worth-bar-seq"></div>
+                </div>
+                <span class="worth-bar-label" id="worth-bar-seq-label">—</span>
+              </div>
+
+              <div class="worth-bar-row">
+                <label>Parallel scan depth</label>
+                <div class="worth-bar">
+                  <div class="worth-fill worth-par" id="worth-bar-par"></div>
+                </div>
+                <span class="worth-bar-label" id="worth-bar-par-label">—</span>
+              </div>
+
+              <div class="worth-bar-row">
+                <label>Horizon $T$</label>
+                <input type="range" id="worth-rng-T" min="4" max="10000" value="1000" step="4">
+                <span class="worth-bar-label"><span id="worth-rng-T-label">1000</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- Reveal.js + plugins                                          -->
+  <!-- ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/math/math.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/zoom/zoom.js"></script>
+
+  <script src="presentation.js"></script>
+  <script src="scan-demo.js"></script>
+</body>
+</html>
